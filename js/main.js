@@ -842,6 +842,7 @@ function actualizarVistaHoy() {
         btnHoy.onclick = () => seleccionarFecha('hoy');
         btnHoy.classList.remove("cursor-not-allowed", "opacity-50");
     }
+    aplicarPausaNavidadBotonHoy();
 }
 
 async function cargarVistaPreviaPuntosNativo() {
@@ -933,6 +934,11 @@ window.aplicarPuntos = function() {
 
 async function goToStep(e) {
     let t = typeof e === "number" ? `step-${e}` : e;
+
+    if (["step-time", "step-4", "step-5", "step-6"].includes(t) && fechaEsHoyBloqueadaNavidad(selectedDate)) {
+        t = "step-fecha";
+    }
+    if (t === "step-fecha" || t === "step-calendario") mostrarAvisoNavidadCheckout();
     
     if (t === "step-fecha") {
         const d = ahoraSantiago();
@@ -1001,6 +1007,11 @@ function regresarDesdeFecha() {
 }
 
 async function seleccionarFecha(e) {
+    if (e !== "futuro" && fechaEsHoyBloqueadaNavidad(e)) {
+        mostrarAvisoNavidadCheckout();
+        aplicarPausaNavidadBotonHoy();
+        return;
+    }
     if (e === "futuro") {
         let t = ahoraSantiago();
         let a = new Date(t);
@@ -1080,6 +1091,10 @@ async function cambiarMesCalendario(e) {
 }
 
 function seleccionarDiaCalendario(e) {
+    if (fechaEsHoyBloqueadaNavidad(e)) {
+        mostrarAvisoNavidadCheckout();
+        return;
+    }
     selectedDate = e;
     isExpressDelivery = false;
     actualizarTotalConDespacho();
@@ -1158,6 +1173,11 @@ function regresarDesdeTime() {
 }
 
 function definirHorario(e, t) {
+    if (fechaEsHoyBloqueadaNavidad(selectedDate)) {
+        alert(PAUSA_NAVIDAD_TEXTO);
+        goToStep("step-fecha");
+        return;
+    }
     selectedTimeSlot = e;
     isExpressDelivery = t;
     actualizarTotalConDespacho();
@@ -1381,6 +1401,7 @@ function obtenerPayloadOrden() {
 }
 
 async function iniciarMercadoPago() {
+    if (bloquearPagoSiHoyNavidad()) return;
     if (cart.length === 0) return alert("El atelier está vacío.");
     if (!validarTelefonoRemitente()) return;
     if (!exigirCorreosCoincidentes()) return;
@@ -1466,6 +1487,7 @@ async function iniciarMercadoPago() {
 }
 
 function iniciarPayPal() {
+    if (bloquearPagoSiHoyNavidad()) return;
     if (cart.length === 0) return alert("El atelier está vacío.");
     if (!validarTelefonoRemitente()) return;
     if (!exigirCorreosCoincidentes()) return;
@@ -1494,6 +1516,7 @@ function iniciarPayPal() {
 }
 
 function ejecutarLogicaPayPal() {
+    if (bloquearPagoSiHoyNavidad()) return;
     let sel = document.getElementById("payment-selector");
     let btnVolver = document.getElementById("btn-volver-pago");
     let paypalCont = document.getElementById("paypal-container");
@@ -1840,3 +1863,60 @@ document.addEventListener('click', function(e) {
         window.trackEvent4D('click', { target: text });
     }
 }, true);
+
+/* ===== PAUSA NAVIDAD 24-12-2026: sin entregas ni retiros HOY (envío y retiro). Se desactiva sola el 25-12-2026 00:00 hora de Chile ===== */
+const PAUSA_NAVIDAD_FECHA = "2026-12-24";
+const PAUSA_NAVIDAD_TEXTO = "🎄 ¡Feliz Navidad! Hoy 24 no realizamos entregas ni retiros en tienda. Puedes comprar ahora y agendar tu pedido: volvemos con todo desde mañana.";
+
+function pausaNavidadActiva() {
+    return fechaHoyISO() === PAUSA_NAVIDAD_FECHA;
+}
+
+function fechaEsHoyBloqueadaNavidad(f) {
+    if (!pausaNavidadActiva() || !f) return false;
+    const s = String(f).trim().toLowerCase();
+    return s === "hoy" || s === PAUSA_NAVIDAD_FECHA || s === fechaHoyISO();
+}
+
+function mostrarAvisoNavidadCheckout() {
+    ["step-fecha", "step-calendario"].forEach(id => {
+        const step = document.getElementById(id);
+        if (!step) return;
+        let aviso = step.querySelector(".lf-aviso-navidad-checkout");
+        if (!pausaNavidadActiva()) { if (aviso) aviso.remove(); return; }
+        if (aviso) return;
+        aviso = document.createElement("div");
+        aviso.className = "lf-aviso-navidad-checkout";
+        aviso.setAttribute("role", "status");
+        aviso.style.cssText = "width:100%;margin:-18px 0 26px;padding:14px 16px;border:1px solid #c5a059;background:#0a1f1c;color:#f6efe2;font-family:Georgia,'Times New Roman',serif;font-size:13px;line-height:1.55;letter-spacing:.02em;text-align:center;box-shadow:0 4px 14px rgba(10,31,28,.15)";
+        aviso.innerHTML = '<span style="color:#e8c77b">🎄 ¡Feliz Navidad!</span> Hoy 24 no realizamos entregas ni retiros en tienda. Puedes comprar ahora y agendar tu pedido: <span style="color:#e8c77b;font-style:italic">volvemos con todo desde mañana.</span>';
+        const h = step.querySelector("h3");
+        if (h) h.insertAdjacentElement("afterend", aviso); else step.prepend(aviso);
+    });
+}
+
+function aplicarPausaNavidadBotonHoy() {
+    const stepFecha = document.getElementById("step-fecha");
+    const btnHoy = stepFecha && stepFecha.querySelector("button[onclick*=\"seleccionarFecha('hoy')\"]");
+    if (!btnHoy) return;
+    if (pausaNavidadActiva()) {
+        btnHoy.innerHTML = '<div class="flex flex-col items-center justify-center w-full"><span class="text-zinc-400 line-through">Hoy</span><span class="text-[9px] text-[#c5a059] mt-2 tracking-widest font-bold">🎄 Sin entregas ni retiros hoy 24 · Agenda desde mañana</span></div>';
+        btnHoy.onclick = null;
+        btnHoy.disabled = true;
+        btnHoy.setAttribute("aria-disabled", "true");
+        btnHoy.classList.add("cursor-not-allowed", "opacity-60");
+    } else if (btnHoy.disabled && btnHoy.getAttribute("aria-disabled") === "true") {
+        btnHoy.disabled = false;
+        btnHoy.removeAttribute("aria-disabled");
+        btnHoy.innerHTML = "Hoy";
+        btnHoy.onclick = () => seleccionarFecha('hoy');
+        btnHoy.classList.remove("cursor-not-allowed", "opacity-60", "opacity-50");
+    }
+}
+
+function bloquearPagoSiHoyNavidad() {
+    if (!fechaEsHoyBloqueadaNavidad(selectedDate)) return false;
+    alert(PAUSA_NAVIDAD_TEXTO);
+    try { goToStep("step-fecha"); } catch (e) {}
+    return true;
+}

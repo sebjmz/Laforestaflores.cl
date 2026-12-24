@@ -119,3 +119,51 @@
   }catch(_){}
   window.LFIntro=show;
 })();
+
+/* ===== AVISO NAVIDAD 24-12-2026 (se oculta solo desde el 25-12-2026 00:00 hora de Chile) ===== */
+(function(){
+  var FECHA_PAUSA='2026-12-24';
+  var TEXTO='🎄 ¡Feliz Navidad! Hoy 24 no realizamos entregas ni retiros en tienda. Puedes comprar ahora y agendar tu pedido: volvemos con todo desde mañana.';
+  function hoyChile(){
+    try{
+      var p={};
+      new Intl.DateTimeFormat('en-US',{timeZone:'America/Santiago',year:'numeric',month:'2-digit',day:'2-digit'}).formatToParts(new Date()).forEach(function(x){p[x.type]=x.value});
+      if(p.year&&p.month&&p.day) return p.year+'-'+p.month+'-'+p.day;
+    }catch(_){}
+    var d=new Date();
+    return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
+  }
+  var navPrev=null, bodyPrev=null;
+  function quitar(){
+    var b=document.getElementById('lf-aviso-navidad');
+    if(!b) return;
+    b.remove();
+    var nav=document.querySelector('nav.fixed');
+    if(nav&&navPrev!==null) nav.style.top=navPrev;
+    if(bodyPrev!==null) document.body.style.paddingTop=bodyPrev;
+    navPrev=bodyPrev=null;
+  }
+  function aplicar(){
+    if(!document.body) return;
+    if(hoyChile()!==FECHA_PAUSA){ quitar(); return; }
+    var b=document.getElementById('lf-aviso-navidad');
+    if(!b){
+      b=document.createElement('div');
+      b.id='lf-aviso-navidad';
+      b.setAttribute('role','status');
+      b.style.cssText='position:fixed;top:0;left:0;right:0;z-index:2147483000;background:#0a1f1c;color:#f6efe2;border-bottom:1px solid #c5a059;padding:9px 14px;text-align:center;font-family:Georgia,"Times New Roman",serif;font-size:13px;line-height:1.45;letter-spacing:.02em;box-shadow:0 4px 14px rgba(0,0,0,.25)';
+      b.innerHTML='<span style="color:#e8c77b">🎄 ¡Feliz Navidad!</span> Hoy 24 no realizamos entregas ni retiros en tienda. Puedes comprar ahora y agendar tu pedido: <span style="color:#e8c77b;font-style:italic">volvemos con todo desde mañana.</span>';
+      b.setAttribute('aria-label',TEXTO);
+      document.body.appendChild(b);
+      var nav=document.querySelector('nav.fixed');
+      if(nav){ navPrev=nav.style.top; }
+      else { bodyPrev=document.body.style.paddingTop; }
+    }
+    var h=b.offsetHeight;
+    var nav2=document.querySelector('nav.fixed');
+    if(nav2){ if(nav2.style.top!==h+'px') nav2.style.top=h+'px'; }
+    else if(document.body.style.paddingTop!==h+'px'){ document.body.style.paddingTop=h+'px'; }
+  }
+  function iniciar(){ aplicar(); setInterval(aplicar,60000); window.addEventListener('resize',aplicar); }
+  if(document.readyState==='loading') document.addEventListener('DOMContentLoaded',iniciar); else iniciar();
+})();
