@@ -2069,7 +2069,7 @@
     <script>
     /* Fail-safe iOS: build check, fallback de grilla/contador, guardia de rAF */
     (function(){
-      var BUILD="13";
+      var BUILD="14";
       try{fetch("/version.json?t="+Date.now(),{cache:"no-store"}).then(function(r){return r.json()}).then(function(j){
         if(j&&j.v&&j.v!==BUILD){var k="lf_rl_"+j.v,done=false;try{done=sessionStorage.getItem(k)}catch(e){}
           if(!done){try{sessionStorage.setItem(k,"1")}catch(e){}location.replace("/?v="+j.v+location.hash)}}
@@ -2084,7 +2084,7 @@
     })();
     </script>
     <style>.lf-noblur *{backdrop-filter:none!important;-webkit-backdrop-filter:none!important}</style>
-    <script src="js/main.js?v=13" defer></script>
+    <script src="js/main.js?v=14" defer></script>
 
     <!-- Google Tag Manager -->
     <script>
@@ -2319,7 +2319,7 @@
     }, { passive: true });
 })();
 </script>
-<script src="/js/intro.js?v=solid3" defer></script>
+<script src="/js/intro.js?v=solid4" defer></script>
 </body>
 </html>
 

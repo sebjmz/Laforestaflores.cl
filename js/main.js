@@ -938,6 +938,9 @@ async function goToStep(e) {
     if (["step-time", "step-4", "step-5", "step-6"].includes(t) && fechaEsHoyBloqueadaNavidad(selectedDate)) {
         t = "step-fecha";
     }
+    if (["step-time", "step-4", "step-5", "step-6"].includes(t) && fechaEsBloqueadaAnoNuevo(selectedDate)) {
+        t = "step-fecha";
+    }
     if (t === "step-fecha" || t === "step-calendario") mostrarAvisoNavidadCheckout();
     
     if (t === "step-fecha") {
@@ -1012,6 +1015,11 @@ async function seleccionarFecha(e) {
         aplicarPausaNavidadBotonHoy();
         return;
     }
+    if (e !== "futuro" && fechaEsBloqueadaAnoNuevo(e)) {
+        alert(ANO_NUEVO_RECHAZO_TEXTO);
+        aplicarPausaNavidadBotonHoy();
+        return;
+    }
     if (e === "futuro") {
         let t = ahoraSantiago();
         let a = new Date(t);
@@ -1072,6 +1080,8 @@ function renderCalendar() {
 
         if (y.getTime() <= f.getTime()) {
             e.innerHTML += `<div class="py-2 flex items-center justify-center text-zinc-300 font-serif text-sm cursor-not-allowed w-full h-full">${day}</div>`;
+        } else if (dateStr === ANO_NUEVO_FECHA) {
+            e.innerHTML += `<button type="button" onclick="avisarAnoNuevoCalendario()" aria-disabled="true" aria-label="1 de enero sin entregas ni retiros" class="lf-dia-ano-nuevo py-2 font-serif text-sm text-zinc-300 cursor-not-allowed flex flex-col items-center justify-center w-full h-full"><span class="line-through">${day}</span><span class="text-[5px] md:text-[6px] text-[#c5a059] uppercase tracking-widest leading-none mt-1">🥂 Sin entregas</span></button>`;
         } else if (disponibles <= 0) {
             e.innerHTML += `<button disabled class="py-2 font-serif text-sm text-zinc-300 cursor-not-allowed flex flex-col items-center justify-center w-full h-full"><span class="line-through">${day}</span><span class="text-[5px] md:text-[6px] text-[#c5a059] uppercase tracking-widest leading-none mt-1">Agotado</span></button>`;
         } else {
@@ -1093,6 +1103,10 @@ async function cambiarMesCalendario(e) {
 function seleccionarDiaCalendario(e) {
     if (fechaEsHoyBloqueadaNavidad(e)) {
         mostrarAvisoNavidadCheckout();
+        return;
+    }
+    if (fechaEsBloqueadaAnoNuevo(e)) {
+        avisarAnoNuevoCalendario();
         return;
     }
     selectedDate = e;
@@ -1175,6 +1189,11 @@ function regresarDesdeTime() {
 function definirHorario(e, t) {
     if (fechaEsHoyBloqueadaNavidad(selectedDate)) {
         alert(PAUSA_NAVIDAD_TEXTO);
+        goToStep("step-fecha");
+        return;
+    }
+    if (fechaEsBloqueadaAnoNuevo(selectedDate)) {
+        alert(ANO_NUEVO_RECHAZO_TEXTO);
         goToStep("step-fecha");
         return;
     }
@@ -1920,3 +1939,96 @@ function bloquearPagoSiHoyNavidad() {
     try { goToStep("step-fecha"); } catch (e) {}
     return true;
 }
+
+/* ===== AÑO NUEVO 01-01-2027: sin entregas ni retiros el 1 de enero (envío y retiro). El 1 de enero no se puede agendar ningún día anterior; el aviso y el bloqueo de "Hoy" se desactivan solos el 02-01-2027 00:00 hora de Chile ===== */
+const ANO_NUEVO_FECHA = "2027-01-01";
+const ANO_NUEVO_TEXTO = "🥂 ¡Feliz Año Nuevo 2027! Gracias de corazón por acompañarnos con tanto cariño este año; te deseamos un 2027 lleno de amor, salud y flores. Hoy 1 de enero descansamos y no realizamos entregas ni retiros en tienda, pero puedes comprar ahora y agendar tu pedido desde mañana.";
+const ANO_NUEVO_RECHAZO_TEXTO = "🥂 El 1 de enero no realizamos entregas ni retiros en tienda. Por favor elige otra fecha desde el 2 de enero.";
+
+function pausaAnoNuevoActiva() {
+    return fechaHoyISO() === ANO_NUEVO_FECHA;
+}
+
+function fechaEsBloqueadaAnoNuevo(f) {
+    if (!f) return false;
+    const s = String(f).trim().toLowerCase();
+    if (s === ANO_NUEVO_FECHA) return true;
+    return s === "hoy" && pausaAnoNuevoActiva();
+}
+
+function avisarAnoNuevoCalendario() {
+    alert(ANO_NUEVO_RECHAZO_TEXTO);
+}
+
+function mostrarAvisoAnoNuevoCheckout() {
+    ["step-fecha", "step-calendario"].forEach(id => {
+        const step = document.getElementById(id);
+        if (!step) return;
+        let aviso = step.querySelector(".lf-aviso-ano-nuevo-checkout");
+        if (!pausaAnoNuevoActiva()) { if (aviso) aviso.remove(); return; }
+        if (aviso) return;
+        aviso = document.createElement("div");
+        aviso.className = "lf-aviso-ano-nuevo-checkout";
+        aviso.setAttribute("role", "status");
+        aviso.style.cssText = "width:100%;margin:-18px 0 26px;padding:14px 16px;border:1px solid #c5a059;background:#0a1f1c;color:#f6efe2;font-family:Georgia,'Times New Roman',serif;font-size:13px;line-height:1.55;letter-spacing:.02em;text-align:center;box-shadow:0 4px 14px rgba(10,31,28,.15)";
+        aviso.innerHTML = '<span style="color:#e8c77b">🥂 ¡Feliz Año Nuevo 2027!</span> Gracias de corazón por acompañarnos con tanto cariño este año; te deseamos un 2027 lleno de amor, salud y flores. Hoy 1 de enero descansamos y no realizamos entregas ni retiros en tienda, pero puedes comprar ahora y agendar tu pedido <span style="color:#e8c77b;font-style:italic">desde mañana.</span>';
+        const h = step.querySelector("h3");
+        if (h) h.insertAdjacentElement("afterend", aviso); else step.prepend(aviso);
+    });
+}
+
+function aplicarPausaAnoNuevoBotonHoy() {
+    if (pausaNavidadActiva()) return;
+    const stepFecha = document.getElementById("step-fecha");
+    const btnHoy = stepFecha && stepFecha.querySelector("button[onclick*=\"seleccionarFecha('hoy')\"]");
+    if (!btnHoy) return;
+    if (pausaAnoNuevoActiva()) {
+        btnHoy.innerHTML = '<div class="flex flex-col items-center justify-center w-full"><span class="text-zinc-400 line-through">Hoy</span><span class="text-[9px] text-[#c5a059] mt-2 tracking-widest font-bold">🥂 Sin entregas ni retiros hoy 1 de enero · Agenda desde mañana</span></div>';
+        btnHoy.onclick = null;
+        btnHoy.disabled = true;
+        btnHoy.setAttribute("aria-disabled", "true");
+        btnHoy.setAttribute("data-lf-ano-nuevo", "1");
+        btnHoy.classList.add("cursor-not-allowed", "opacity-60");
+    } else if (btnHoy.getAttribute("data-lf-ano-nuevo") === "1") {
+        btnHoy.disabled = false;
+        btnHoy.removeAttribute("aria-disabled");
+        btnHoy.removeAttribute("data-lf-ano-nuevo");
+        btnHoy.innerHTML = "Hoy";
+        btnHoy.onclick = () => seleccionarFecha('hoy');
+        btnHoy.classList.remove("cursor-not-allowed", "opacity-60", "opacity-50");
+    }
+}
+
+function bloquearPagoSiAnoNuevo() {
+    if (!fechaEsBloqueadaAnoNuevo(selectedDate)) return false;
+    alert(ANO_NUEVO_RECHAZO_TEXTO);
+    try { goToStep("step-fecha"); } catch (e) {}
+    return true;
+}
+
+/* Enganches: se ejecutan junto a la pausa de Navidad, sin cambiar su comportamiento */
+(function () {
+    const _actualizarVistaHoy = actualizarVistaHoy;
+    actualizarVistaHoy = function () {
+        const r = _actualizarVistaHoy.apply(this, arguments);
+        try { aplicarPausaAnoNuevoBotonHoy(); } catch (e) {}
+        return r;
+    };
+    const _goToStep = goToStep;
+    goToStep = async function (e) {
+        const r = await _goToStep.apply(this, arguments);
+        try {
+            const activo = document.querySelector(".checkout-step.active");
+            if (activo && (activo.id === "step-fecha" || activo.id === "step-calendario")) mostrarAvisoAnoNuevoCheckout();
+        } catch (err) {}
+        return r;
+    };
+    ["iniciarMercadoPago", "iniciarPayPal", "ejecutarLogicaPayPal"].forEach(nombre => {
+        const original = window[nombre];
+        if (typeof original !== "function") return;
+        window[nombre] = function () {
+            if (bloquearPagoSiAnoNuevo()) return;
+            return original.apply(this, arguments);
+        };
+    });
+})();
