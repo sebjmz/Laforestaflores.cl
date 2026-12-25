@@ -1864,9 +1864,9 @@ document.addEventListener('click', function(e) {
     }
 }, true);
 
-/* ===== PAUSA NAVIDAD 24-12-2026: sin entregas ni retiros HOY (envío y retiro). Se desactiva sola el 25-12-2026 00:00 hora de Chile ===== */
-const PAUSA_NAVIDAD_FECHA = "2026-12-24";
-const PAUSA_NAVIDAD_TEXTO = "🎄 ¡Feliz Navidad! Hoy 24 no realizamos entregas ni retiros en tienda. Puedes comprar ahora y agendar tu pedido: volvemos con todo desde mañana.";
+/* ===== PAUSA NAVIDAD 25-12-2026: sin entregas ni retiros HOY (envío y retiro). Se desactiva sola el 26-12-2026 00:00 hora de Chile ===== */
+const PAUSA_NAVIDAD_FECHA = "2026-12-25";
+const PAUSA_NAVIDAD_TEXTO = "🎄 ¡Feliz Navidad! Hoy 25 no realizamos más entregas ni retiros en tienda. Puedes comprar ahora y agendar tu pedido desde mañana.";
 
 function pausaNavidadActiva() {
     return fechaHoyISO() === PAUSA_NAVIDAD_FECHA;
@@ -1889,7 +1889,7 @@ function mostrarAvisoNavidadCheckout() {
         aviso.className = "lf-aviso-navidad-checkout";
         aviso.setAttribute("role", "status");
         aviso.style.cssText = "width:100%;margin:-18px 0 26px;padding:14px 16px;border:1px solid #c5a059;background:#0a1f1c;color:#f6efe2;font-family:Georgia,'Times New Roman',serif;font-size:13px;line-height:1.55;letter-spacing:.02em;text-align:center;box-shadow:0 4px 14px rgba(10,31,28,.15)";
-        aviso.innerHTML = '<span style="color:#e8c77b">🎄 ¡Feliz Navidad!</span> Hoy 24 no realizamos entregas ni retiros en tienda. Puedes comprar ahora y agendar tu pedido: <span style="color:#e8c77b;font-style:italic">volvemos con todo desde mañana.</span>';
+        aviso.innerHTML = '<span style="color:#e8c77b">🎄 ¡Feliz Navidad!</span> Hoy 25 no realizamos más entregas ni retiros en tienda. Puedes comprar ahora y agendar tu pedido <span style="color:#e8c77b;font-style:italic">desde mañana.</span>';
         const h = step.querySelector("h3");
         if (h) h.insertAdjacentElement("afterend", aviso); else step.prepend(aviso);
     });
@@ -1900,7 +1900,7 @@ function aplicarPausaNavidadBotonHoy() {
     const btnHoy = stepFecha && stepFecha.querySelector("button[onclick*=\"seleccionarFecha('hoy')\"]");
     if (!btnHoy) return;
     if (pausaNavidadActiva()) {
-        btnHoy.innerHTML = '<div class="flex flex-col items-center justify-center w-full"><span class="text-zinc-400 line-through">Hoy</span><span class="text-[9px] text-[#c5a059] mt-2 tracking-widest font-bold">🎄 Sin entregas ni retiros hoy 24 · Agenda desde mañana</span></div>';
+        btnHoy.innerHTML = '<div class="flex flex-col items-center justify-center w-full"><span class="text-zinc-400 line-through">Hoy</span><span class="text-[9px] text-[#c5a059] mt-2 tracking-widest font-bold">🎄 Sin entregas ni retiros hoy 25 · Agenda desde mañana</span></div>';
         btnHoy.onclick = null;
         btnHoy.disabled = true;
         btnHoy.setAttribute("aria-disabled", "true");

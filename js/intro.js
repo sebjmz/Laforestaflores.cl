@@ -120,10 +120,10 @@
   window.LFIntro=show;
 })();
 
-/* ===== AVISO NAVIDAD 24-12-2026 (se oculta solo desde el 25-12-2026 00:00 hora de Chile) ===== */
+/* ===== AVISO NAVIDAD 25-12-2026 (se oculta solo desde el 26-12-2026 00:00 hora de Chile) ===== */
 (function(){
-  var FECHA_PAUSA='2026-12-24';
-  var TEXTO='🎄 ¡Feliz Navidad! Hoy 24 no realizamos entregas ni retiros en tienda. Puedes comprar ahora y agendar tu pedido: volvemos con todo desde mañana.';
+  var FECHA_PAUSA='2026-12-25';
+  var TEXTO='🎄 ¡Feliz Navidad! Hoy 25 no realizamos más entregas ni retiros en tienda. Puedes comprar ahora y agendar tu pedido desde mañana.';
   function hoyChile(){
     try{
       var p={};
@@ -152,7 +152,7 @@
       b.id='lf-aviso-navidad';
       b.setAttribute('role','status');
       b.style.cssText='position:fixed;top:0;left:0;right:0;z-index:2147483000;background:#0a1f1c;color:#f6efe2;border-bottom:1px solid #c5a059;padding:9px 14px;text-align:center;font-family:Georgia,"Times New Roman",serif;font-size:13px;line-height:1.45;letter-spacing:.02em;box-shadow:0 4px 14px rgba(0,0,0,.25)';
-      b.innerHTML='<span style="color:#e8c77b">🎄 ¡Feliz Navidad!</span> Hoy 24 no realizamos entregas ni retiros en tienda. Puedes comprar ahora y agendar tu pedido: <span style="color:#e8c77b;font-style:italic">volvemos con todo desde mañana.</span>';
+      b.innerHTML='<span style="color:#e8c77b">🎄 ¡Feliz Navidad!</span> Hoy 25 no realizamos más entregas ni retiros en tienda. Puedes comprar ahora y agendar tu pedido <span style="color:#e8c77b;font-style:italic">desde mañana.</span>';
       b.setAttribute('aria-label',TEXTO);
       document.body.appendChild(b);
       var nav=document.querySelector('nav.fixed');
